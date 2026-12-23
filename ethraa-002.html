@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>إثراء — 002 — 19–22 ديسمبر 2026</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -281,10 +281,10 @@
     mask-image:radial-gradient(ellipse 52% 46% at 50% 44%,transparent 55%,#000 100%)}
   #home .hero > *{position:relative;z-index:1}
 
-  /* منع التكبير والانزياح */
-  html,body{max-width:100%;overflow-x:hidden;touch-action:pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  /* منع الانزياح، مع السماح بالتكبير بالإصبعين */
+  html,body{max-width:100%;overflow-x:hidden;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
   a,.tile{touch-action:manipulation}
-  #home{overflow-x:hidden;touch-action:pan-y}
+  #home{overflow-x:hidden;touch-action:manipulation}
 
   /* ===== تصميم محتوى الأبواب ===== */
   .ncard,.study,.insight{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(13,36,64,.05)}
@@ -793,6 +793,6 @@
 </div>
 
 </div>
-<script src="font-size.js"></script>
+<script src="font-size.js?v=2"></script>
 </body>
 </html>
