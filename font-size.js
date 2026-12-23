@@ -3,7 +3,7 @@
    يحفظ اختيار القارئ على جهازه، ويسري على جميع الأعداد. */
 (function () {
   'use strict';
-  var LEVELS = [1, 1.15, 1.3, 1.5, 1.75];
+  var LEVELS = [1, 1.25, 1.5, 1.75, 2, 2.5];
   var KEY = 'ethraa-font-level';
   var root = document.documentElement;
   var home = document.getElementById('home');
@@ -34,7 +34,14 @@
     '.fz-big .sttab,.fz-big .sttab tbody,.fz-big .sttab tr,.fz-big .sttab th,.fz-big .sttab td{display:block;width:auto !important}',
     '.fz-big .page .frbody .cmp{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important}',
     '.fz-big .cmp .rh{grid-column:1/-1}',
-    '.fz-big .cmp .ch:empty{display:none}'
+    '.fz-big .cmp .ch:empty{display:none}',
+    /* من 200%: مقارنة «فروق» في عمود واحد، واسم كل طرف فوق خانته */
+    '.fz-huge .page .frbody .cmp{grid-template-columns:minmax(0,1fr) !important}',
+    '.fz-huge .cmp .ch{display:none}',
+    '.fz-huge .cmp > [data-col]::before{content:attr(data-col);display:block;margin-bottom:6px;padding:4px 8px;border-radius:8px;background:#1d4f91;color:#fff;font-size:.72em;font-weight:800;line-height:1.5}',
+    '.fz-huge .cmp > [data-side="2"]::before{background:#2d7a55}',
+    '.fz-huge .studies{padding-left:8px;padding-right:8px}',
+    '.fz-huge .stcard{padding-left:8px;padding-right:8px}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -44,10 +51,23 @@
     if (el.closest('svg,script,style,.back,.logo,.issue')) return;
     for (var n = el.firstChild; n; n = n.nextSibling) {
       if (n.nodeType === 3 && n.nodeValue.trim()) {
-        items.push([el, parseFloat(getComputedStyle(el).fontSize)]);
+        items.push([el, parseFloat(getComputedStyle(el).fontSize), !isIssue || !!el.closest('#home,.ten')]);
         break;
       }
     }
+  });
+
+  document.querySelectorAll('.cmp').forEach(function (cmp) {
+    var names = [].map.call(cmp.querySelectorAll('.ch:not(:empty)'), function (h) {
+      return h.firstChild.textContent.trim();
+    });
+    cmp.querySelectorAll('.rh').forEach(function (rh) {
+      var cell = rh.nextElementSibling;
+      for (var i = 0; i < names.length && cell; i++, cell = cell.nextElementSibling) {
+        cell.setAttribute('data-col', names[i]);
+        cell.setAttribute('data-side', i + 1);
+      }
+    });
   });
 
   function read() {
@@ -63,11 +83,14 @@
   function apply() {
     var s = LEVELS[level];
     root.classList.toggle('fz-on', level > 0);
-    root.classList.toggle('fz-big', s >= 1.3);
+    root.classList.toggle('fz-big', s >= 1.5);
+    root.classList.toggle('fz-huge', s >= 2);
     items.forEach(function (it) {
       if (!level) { it[0].style.removeProperty('font-size'); return; }
       /* العناوين كبيرة أصلًا، فتكبر بنصف المقدار */
       var k = it[1] > 20 ? 1 + (s - 1) / 2 : s;
+      /* الواجهة والعناوين الإنجليزية الصغيرة تتوقف عند 175% حتى لا تخرج عن الشاشة */
+      if (it[2]) k = Math.min(k, 1.75);
       it[0].style.setProperty('font-size', (it[1] * k).toFixed(1) + 'px', 'important');
     });
     controls.forEach(function (c) {
