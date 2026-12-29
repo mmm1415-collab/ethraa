@@ -671,6 +671,10 @@
   #home{overflow-y:auto !important;-webkit-overflow-scrolling:touch}
   /* الشاشات القصيرة: إتاحة النزول إلى آخر بطاقة */
   #home .shell{height:auto !important}
+  /* شريط سفلي في واجهة العدد يعيد إلى الصفحة الرئيسية للموقع (جميع الأعداد) */
+  .allbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px calc(14px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;border-top:2px solid rgba(255,255,255,.6);background:linear-gradient(90deg,#2e68aa,#1e4b80);color:#f3d98b;text-decoration:none;font-size:20px;font-weight:800;box-shadow:0 -6px 18px rgba(0,0,0,.25)}
+  .allbar svg{width:32px;height:32px;flex:none}
+  #home .tiles{padding-bottom:calc(90px + env(safe-area-inset-bottom)) !important}
 </style>
 </head>
 <body>
@@ -797,6 +801,7 @@
       <label class="tile t7" for="r-fore"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><h2>استشراف<span class="ten">Foresight</span></h2></label>
     </div>
   </div>
+  <a class="allbar" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><span>الرئيسية وجميع الأعداد</span></a>
 </div>
 
 </div>
