@@ -83,6 +83,27 @@ body.list .ttl h1{font:800 min(20px,4.8vw)/1.6 Tajawal,sans-serif;margin:0}
 #days a{display:grid;justify-items:center;padding:12px 16px;border:2px solid #ffffffb0;border-radius:22px;text-align:center;line-height:1.5;text-shadow:0 1px 3px #0009;background:linear-gradient(90deg,rgb(var(--a)/.86),rgb(var(--b)/.93))}
 #days b{font-size:22px;font-weight:800}
 #days .cnt{margin-top:6px;padding:0 14px;border-radius:14px;background:#0e3224b0;color:var(--gold);font-weight:700;font-size:15px}
+#arc{display:grid;gap:12px}
+.xp h2{margin:22px 0 10px;text-align:center;font-size:20px;color:var(--gold)}
+.ind,.fc,.who,.score{background:#0e3224d9;border:1px solid var(--line);border-radius:18px}
+.ind,.fc{margin-bottom:12px;padding:14px 16px;text-align:center;line-height:1.6}
+.xp h3{margin:0;font-size:17px;font-weight:700;line-height:1.5}
+.xp p{margin:0}
+.val{color:var(--soft)}.val b{font-size:32px;font-weight:800;color:#fff}
+.dif,.xp .meta,.ends{color:var(--soft);font-size:15px}
+.plot{touch-action:pan-y;margin:6px 0}.plot svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{min-height:26px;color:#fff;font-weight:700;font-size:15px}
+.ax{stroke:#ffffff3d;stroke-width:1}.cr{stroke:#ffffff80;stroke-width:1}.ln{fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.dot{fill:var(--gold);stroke:#0e3224;stroke-width:2}
+.ends{display:flex;justify-content:space-between}
+.xp details{margin-top:6px}.xp summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--soft)}
+.xp table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.xp th,.xp td{padding:8px 6px;border-top:1px solid var(--line);font-weight:500;text-align:center}
+.who{border-collapse:separate!important;border-spacing:0;overflow:hidden}.who tr:first-child th{border-top:0;color:var(--soft);font-size:14px}
+.fc .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--soft);font-size:15px}
+.ver{padding:1px 12px;border:1px solid #ffffff59;border-radius:14px;color:#fff;font-weight:700;font-size:14px}
+.ver.yes{background:#0b7a4a;border-color:#5fd39f}.ver.part{background:#7a5a12;border-color:#f0d28a}.ver.no{background:#94000c;border-color:#ff9d9d}
+.lk{display:flex;justify-content:center;gap:24px}
+.score{display:grid;grid-template-columns:repeat(4,1fr);margin:8px 0 0;padding:12px 4px;text-align:center}.score dt{color:var(--soft);font-size:14px}.score dd{margin:0;font-size:26px;font-weight:800}
+.nil{margin:40px 0;text-align:center;font-size:20px}
 #none,#more{margin:40px 0;text-align:center;color:#fff}
 #none b{display:block;font-size:22px}
 /* القوائم */
@@ -150,7 +171,10 @@ window.claude={use:async()=>({collection:()=>({where:(k,op)=>({onSnapshot:(ok,ba
 </header>
 <p id="past" role="status" hidden></p>
 <main id="home" class="wrap"><nav id="best" class="pills" aria-label="الملخص"></nav><nav id="grid" class="pills" aria-label="الدول"></nav><nav id="arc" class="pills" aria-label="الأرشيف"></nav></main>
-<main id="archive" class="wrap" hidden><div id="days"></div><div id="none" hidden><b>لا أعداد سابقة بعد</b><span>ينتقل عدد كل يوم إلى هنا بعد منتصف الليل بتوقيت الرياض.</span></div><p id="more" role="status" hidden>جارٍ تحميل الأعداد الأقدم</p></main>
+<main id="trends" class="wrap xp" hidden><div id="inds"></div></main>
+<main id="forecasts" class="wrap xp" hidden><div id="fcs"></div></main>
+<main id="archive" class="wrap" hidden><div id="days"></div><div id="none" hidden><b>لا أعداد سابقة بعد</b><span>ينتقل عدد كل يوم إلى هنا بعد منتصف الليل بتوقيت الرياض.</span></div></main>
+<p id="more" role="status" hidden>جارٍ تحميل الأعداد الأقدم</p>
 <main id="country" hidden><nav id="secs" class="pills wrap" aria-label="الأقسام"></nav></main>
 <main id="page" hidden>
   <div class="wrap">
@@ -367,7 +391,9 @@ let issue=null;
 const FIRST='2027-01-02',noon=d=>new Date(d+'T12:00:00+03:00'),theDay=()=>issue||riyadh(new Date()),issueNo=d=>'العدد '+num.format(Math.round((noon(d)-noon(FIRST))/864e5)+1);
 const isToday=x=>dayOf(x)===theDay();
 const count=(s,n)=>n===0?s.none:n<3?s.n[n-1]:`${num.format(n)} ${s.n[n%100>=3&&n%100<=10?2:3]}`;
-let db=null,items=[],state='load',cur=null,sec=null,edit=null,timer,old=false,arch=false;
+let db=null,items=[],state='load',cur=null,sec=null,edit=null,timer,old=false,arch='';
+// الصفحات التي تجمع الأعداد كلها
+const PAGES={trends:['المؤشرات','KEY INDICATORS'],forecasts:['سجل التوقعات','FORECAST TRACKER'],archive:['الأرشيف','PREVIOUS ISSUES']};
 // يُحمَّل آخر أسبوع عند الفتح، وما قبله عند فتح الأرشيف أو «الأيام السابقة»
 const CUT=Date.now()-7*864e5;let recent=[],older=[],olderOk=false,olderOn=false;
 const rows=s=>s.docs.map(d=>({...d.data(),id:d.id}));
@@ -378,7 +404,7 @@ function loadOlder(){
 
 const tile=(href,k,svg,n,en,i)=>{const h=HUES[i%7]||['190 142 52','150 104 30'];return`<a href="#${href}" data-k="${k}" style="--a:${h[0]};--b:${h[1]}"><span class="ic">${svg}</span><span><b>${n}</b><i lang="en" dir="ltr">${en}</i></span><span class="badge" hidden></span></a>`};
 const tiles=COUNTRIES.map(([k,n,en],i)=>tile(k,k,FLAGS[k],n,en,(i-1)>>1));
-$('best').innerHTML=tiles.shift();$('arc').innerHTML=tile('archive','archive',art('<path d="M17 20h42v11H17zM21 31v25h34V31M32 40h12"/>'),'الأرشيف','PREVIOUS ISSUES',4);$('grid').innerHTML=tiles.join('');
+$('best').innerHTML=tiles.shift();$('arc').innerHTML=tile('trends','trends',art('<path d="M17 17v42h43M25 48l11-13 9 7 14-19"/>'),...PAGES.trends,2)+tile('forecasts','forecasts',art('<circle cx="38" cy="38" r="21"/><path d="M28 39l7 7 14-15"/>'),...PAGES.forecasts,5)+tile('archive','archive',art('<path d="M17 20h42v11H17zM21 31v25h34V31M32 40h12"/>'),'الأرشيف','PREVIOUS ISSUES',4);$('grid').innerHTML=tiles.join('');
 const inC=(x,k)=>k==='summary'?x.top>0:x.country===k,mini=x=>{const c=cur[0]==='summary'&&COUNTRIES.find(c=>c[0]===x.country);return c?`<span class="from">${FLAGS[c[0]]}${c[1]}</span>`:''};
 const badges=(nav,test)=>{for(const a of nav.children){const n=items.filter(x=>isToday(x)&&test(x,a.dataset.k)).length,b=a.querySelector('.badge');b.hidden=!n;b.textContent=num.format(n)}};
 
@@ -417,6 +443,46 @@ function head(){
     $('b2').innerHTML=`<div class="box">${sec.icon}</div>`;
   }else{$('b1').innerHTML=cur?`<div class="box">${FLAGS[cur[0]]}</div>`:'';$('b2').innerHTML=''}
 }
+// المؤشرات: كل مادة إحصائية قد تحمل ind:[{k المفتاح,g المجموعة,n الاسم,v القيمة,u الوحدة}]، ولكل يوم آخر قيمة فيه
+const nf=v=>new Intl.NumberFormat('en',{maximumFractionDigits:2}).format(v),dm=d=>new Intl.DateTimeFormat('ar-u-nu-latn-ca-gregory',{timeZone:'Asia/Riyadh',day:'numeric',month:'long'}).format(noon(d));
+let series=new Map();
+function drawTrends(){
+  series=new Map();
+  for(const x of [...items].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)))for(const i of Array.isArray(x.ind)?x.ind:[]){
+    if(!i||!i.k||!Number.isFinite(i.v))continue;
+    const o=series.get(i.k)||{p:new Map()};Object.assign(o,{n:i.n,u:i.u||'',g:i.g||'أخرى',x});o.p.set(dayOf(x),i.v);series.set(i.k,o)}
+  const groups=new Map();
+  for(const[k,o]of series){o.p=[...o.p].sort((a,b)=>a[0].localeCompare(b[0]));groups.set(o.g,[...(groups.get(o.g)||[]),[k,o]])}
+  $('inds').innerHTML=[...groups].map(([g,l])=>`<h2>${esc(g)}</h2>`+l.map(([k,o])=>{
+    const[d,v]=o.p.at(-1),b=o.p.at(-2),f=b?+(v-b[1]).toFixed(2):0;
+    return`<section class="ind"><h3>${esc(o.n)}</h3><p class="val"><b>${nf(v)}</b> ${esc(o.u)}</p><p class="dif">${!b?'أول قراءة':f?`${f>0?'▲ زاد':'▼ نقص'} ${nf(Math.abs(f))} منذ ${dm(b[0])}`:'لم يتغير منذ '+dm(b[0])}</p>${b?line(k,o):'<p class="dif">يبدأ الرسم مع القراءة الثانية.</p>'}${/^https:\/\//i.test(o.x.link||'')?`<a class="src" href="${esc(o.x.link)}" target="_blank" rel="noopener noreferrer">مصدر ${dm(d)}</a>`:''}${b?`<details><summary>الأرقام كلها</summary><table>${[...o.p].reverse().map(([d,v])=>`<tr><th scope="row">${dm(d)}</th><td>${nf(v)}</td></tr>`).join('')}</table></details>`:''}</section>`}).join('')).join('')||(state==='ok'?'<div class="nil"><b>لا مؤشرات بعد</b></div>':'');
+}
+// الزمن من اليمين إلى اليسار كالقراءة العربية
+function line(k,o){
+  const t=o.p.map(([d])=>+noon(d)),v=o.p.map(a=>a[1]),a=Math.min(...v),z=Math.max(...v),X=i=>308-(t[i]-t[0])/(t.at(-1)-t[0])*296,Y=i=>z===a?45:78-(v[i]-a)/(z-a)*66;
+  o.xy=v.map((_,i)=>[X(i),Y(i)]);
+  const e=o.xy.at(-1);
+  return`<div class="plot" data-k="${esc(k)}"><p class="tip" aria-live="polite">&nbsp;</p><svg viewBox="0 0 320 90" role="img" aria-label="${esc(o.n)}: من ${nf(v[0])} في ${dm(o.p[0][0])} إلى ${nf(v.at(-1))} في ${dm(o.p.at(-1)[0])}"><path class="ax" d="M8 86H312"/><path class="ln" d="M${o.xy.map(p=>p.map(n=>n.toFixed(1)).join(' ')).join('L')}"/><path class="cr" d=""/><circle class="dot" cx="${e[0]}" cy="${e[1]}" r="4.5"/></svg><p class="ends"><span>${dm(o.p[0][0])}</span><span>${dm(o.p.at(-1)[0])}</span></p></div>`}
+$('inds').addEventListener('pointermove',tip);$('inds').addEventListener('pointerdown',tip);
+function tip(e){
+  const b=e.target.closest('.plot'),o=b&&series.get(b.dataset.k);if(!o)return;
+  const g=b.querySelector('svg').getBoundingClientRect(),x=(e.clientX-g.left)/g.width*320;
+  let n=0;o.xy.forEach((p,i)=>{if(Math.abs(p[0]-x)<Math.abs(o.xy[n][0]-x))n=i});
+  const[q,w]=o.xy[n];b.querySelector('.cr').setAttribute('d',`M${q} 4V86`);const c=b.querySelector('.dot');c.setAttribute('cx',q);c.setAttribute('cy',w);
+  b.querySelector('.tip').textContent=`${dm(o.p[n][0])}: ${nf(o.p[n][1])} ${o.u}`;
+}
+// التوقعات: f:{who صاحبه,test معيار الحكم,due موعد المراجعة,s الحكم yes|part|no,why السبب,on يوم الحكم,link دليله}
+const VER={yes:['✓','تحقق'],part:['½','تحقق جزئيًا'],no:['✗','لم يتحقق']};
+const verdict=f=>VER[f.s]?`<span class="ver ${f.s}">${VER[f.s].join(' ')}</span>`:'<span class="ver">◷ قيد الانتظار</span>';
+function drawForecasts(){
+  const l=items.filter(x=>x.f&&x.f.who),done=l.filter(x=>VER[x.f.s]).sort((a,b)=>(b.f.on||'').localeCompare(a.f.on||'')),wait=l.filter(x=>!VER[x.f.s]).sort((a,b)=>(a.f.due||'9').localeCompare(b.f.due||'9'));
+  const n=k=>done.filter(x=>x.f.s===k).length,who=new Map();
+  for(const x of done){const w=who.get(x.f.who)||[0,0,0];w[0]+=x.f.s==='yes';w[1]+=x.f.s==='part';w[2]++;who.set(x.f.who,w)}
+  const card=x=>{const f=x.f,c=COUNTRIES.find(c=>c[0]===x.country);return`<section class="fc"><p class="top">${verdict(f)}<span>${esc(c?c[1]:'')}</span></p><h3>${esc(x.title)}</h3><p class="meta">${esc(f.who)}، ${dm(dayOf(x))}</p>${f.test?`<p><b>المعيار:</b> ${esc(f.test)}</p>`:''}${VER[f.s]?`<p><b>الحكم:</b> ${esc(f.why||'')}${f.on?` (${dm(f.on)})`:''}</p>`:f.due?`<p><b>موعد المراجعة:</b> ${long(f.due,'ar-u-nu-latn-ca-gregory')}م</p>`:''}<p class="lk">${[[x.link,'مصدر التوقع'],[f.link,'دليل الحكم']].map(([u,t])=>/^https:\/\//i.test(u||'')?`<a class="src" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`:'').join('')}</p></section>`};
+  $('fcs').innerHTML=!l.length?(state==='ok'?'<div class="nil"><b>لا توقعات مسجلة بعد</b></div>':''):`<dl class="score">${[['✓ تحقق',n('yes')],['½ جزئيًا',n('part')],['✗ لم يتحقق',n('no')],['◷ ينتظر',wait.length]].map(([t,v])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`
+    +(who.size?`<h2>سجل أصحاب التوقعات</h2><table class="who"><tr><th scope="col">الاسم</th><th scope="col">تحقق</th><th scope="col">جزئيًا</th><th scope="col">من أصل</th></tr>${[...who].sort((a,b)=>b[1][2]-a[1][2]||b[1][0]-a[1][0]).map(([w,v])=>`<tr><th scope="row">${esc(w)}</th>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`:'')
+    +(done.length?'<h2>صدر الحكم فيها</h2>'+done.map(card).join(''):'')+(wait.length?'<h2>قيد الانتظار</h2>'+wait.map(card).join(''):'');
+}
 function drawDays(){
   const m=new Map(),now=riyadh(new Date());
   for(const x of items){const d=dayOf(x);if(d>=FIRST&&d<now)m.set(d,(m.get(d)||0)+1)}
@@ -424,11 +490,11 @@ function drawDays(){
   $('days').innerHTML=[...m].sort((a,b)=>b[0].localeCompare(a[0])).map(([d,n],i)=>{
     const mo=new Intl.DateTimeFormat('ar-u-nu-latn-ca-gregory',{timeZone:'Asia/Riyadh',month:'long',year:'numeric'}).format(noon(d)),h=mo!==last?`<h2>${mo}</h2>`:'',c=HUES[i%7];last=mo;
     return`${h}<a href="#issue-${esc(d)}" style="--a:${c[0]};--b:${c[1]}"><b>${issueNo(d)}</b><span>${greg(d)}</span><span>${hijri(d)}</span><span class="cnt">${count({n:['مادة واحدة','مادتان','مواد','مادة']},n)}</span></a>`}).join('');
-  $('none').hidden=m.size>0||state!=='ok'||!olderOk;$('more').hidden=olderOk||state==='off';
+  $('none').hidden=m.size>0||state!=='ok'||!olderOk;
 }
 function draw(){
   head();
-  if(arch)return drawDays();
+  if(arch){$('more').hidden=olderOk||state==='off';return({archive:drawDays,trends:drawTrends,forecasts:drawForecasts})[arch]()}
   badges($('best'),inC);badges($('grid'),inC);
   if(cur){
     badges($('secs'),(x,k)=>inC(x,cur[0])&&x.section===k);
@@ -453,7 +519,7 @@ function draw(){
   const keep=document.activeElement?.closest?.('#list li')?.dataset.id;
   $('list').innerHTML=rows.map(x=>{
     const meta=[x.by,x.date&&fmt(x.date)].filter(Boolean).map(esc).join('، ');
-    return `<li data-id="${esc(x.id)}"><button class="open">${mini(x)}<b>${esc(x.title)}</b>${meta?`<span class="meta">${meta}</span>`:''}${x.note?`<span>${esc(x.note)}</span>`:''}</button>${/^https:\/\//i.test(x.link||'')?`<a class="src" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">فتح المصدر</a>`:''}</li>`}).join('');
+    return `<li data-id="${esc(x.id)}"><button class="open">${mini(x)}<b>${esc(x.title)}</b>${x.f&&VER[x.f.s]?verdict(x.f):''}${meta?`<span class="meta">${meta}</span>`:''}${x.note?`<span>${esc(x.note)}</span>`:''}</button>${/^https:\/\//i.test(x.link||'')?`<a class="src" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">فتح المصدر</a>`:''}</li>`}).join('');
   if(keep)[...$('list').children].find(l=>l.dataset.id===keep)?.querySelector('.open').focus();
   const e=$('empty');e.hidden=rows.length>0||state!=='ok';
   e.children[0].textContent=q?'لا نتائج':old?sec.none+' سابقة':sec.none+(issue?' في هذا العدد':' نوعية اليوم');
@@ -461,20 +527,20 @@ function draw(){
 }
 function route(){
   const hash=location.hash.slice(1),is=hash.match(/^issue-(\d{4}-\d\d-\d\d)$/);
-  arch=hash==='archive';
+  arch=PAGES[hash]?hash:'';
   if(is)issue=is[1]<riyadh(new Date())?is[1]:null;else if(arch||hash==='today'||!hash)issue=null;
   if(arch||issue)loadOlder();
   const[c,s]=hash.split('-');
   cur=COUNTRIES.find(x=>x[0]===c)||null;sec=cur&&SECTIONS.find(x=>x.k===s)||null;
-  $('home').hidden=!!cur||arch;$('archive').hidden=!arch;$('arc').hidden=!!issue;document.querySelector('.tabs').hidden=!!issue;$('country').hidden=!cur||!!sec;$('page').hidden=!sec;
-  document.body.classList.toggle('list',!!sec);document.body.classList.toggle('dim',arch);$('bk').hidden=!cur&&!arch&&!issue;$('bk').href='#'+(sec?cur[0]:cur?(issue?'issue-'+issue:'today'):arch?'today':'archive');
+  $('home').hidden=!!cur||!!arch;for(const k in PAGES)$(k).hidden=arch!==k;if(!arch)$('more').hidden=true;$('arc').hidden=!!issue;document.querySelector('.tabs').hidden=!!issue;$('country').hidden=!cur||!!sec;$('page').hidden=!sec;
+  document.body.classList.toggle('list',!!sec);document.body.classList.toggle('dim',!!arch);$('bk').hidden=!cur&&!arch&&!issue;$('bk').href='#'+(sec?cur[0]:cur?(issue?'issue-'+issue:'today'):arch?'today':'archive');
   if($('dlg').open)$('dlg').close();
   if(cur){
     $('secs').innerHTML=SECTIONS.map((x,i)=>tile(cur[0]+'-'+x.k,x.k,x.icon,x.name,x.en,i)).join('');
   }
-  const t=sec?sec.name:cur?cur[1]:arch?'الأرشيف':'متابعات';
-  $('ttl').textContent=t;$('ttl').className=t.length>9?'long':'';$('en').textContent=cur?cur[2]:arch?'PREVIOUS ISSUES':'FOLLOW-UPS';
-  for(const i of['en','d1','d2'])$(i).hidden=!!sec||arch&&i!=='en';$('sum').hidden=!sec;
+  const t=sec?sec.name:cur?cur[1]:arch?PAGES[arch][0]:'متابعات';
+  $('ttl').textContent=t;$('ttl').className=t.length>9?'long':'';$('en').textContent=cur?cur[2]:arch?PAGES[arch][1]:'FOLLOW-UPS';
+  for(const i of['en','d1','d2'])$(i).hidden=!!sec||!!arch&&i!=='en';$('sum').hidden=!sec;
   if(sec){$('add').textContent=sec.add||'';$('add').hidden=cur[0]==='summary'||!!issue;$('q').value='';old=false}
   scrollTo(0,0);draw();
 }
