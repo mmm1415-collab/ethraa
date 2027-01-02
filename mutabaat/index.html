@@ -171,9 +171,9 @@ window.claude={use:async()=>({collection:()=>({where:(k,op)=>({onSnapshot:(ok,ba
 </header>
 <p id="past" role="status" hidden></p>
 <main id="home" class="wrap"><nav id="best" class="pills" aria-label="الملخص"></nav><nav id="grid" class="pills" aria-label="الدول"></nav><nav id="arc" class="pills" aria-label="الأرشيف"></nav></main>
-<main id="trends" class="wrap xp" hidden><div id="inds"></div></main>
-<main id="forecasts" class="wrap xp" hidden><div id="fcs"></div></main>
-<main id="archive" class="wrap" hidden><div id="days"></div><div id="none" hidden><b>لا أعداد سابقة بعد</b><span>ينتقل عدد كل يوم إلى هنا بعد منتصف الليل بتوقيت الرياض.</span></div></main>
+<main id="p-trends" class="wrap xp" hidden><div id="inds"></div></main>
+<main id="p-forecasts" class="wrap xp" hidden><div id="fcs"></div></main>
+<main id="p-archive" class="wrap" hidden><div id="days"></div><div id="none" hidden><b>لا أعداد سابقة بعد</b><span>ينتقل عدد كل يوم إلى هنا بعد منتصف الليل بتوقيت الرياض.</span></div></main>
 <p id="more" role="status" hidden>جارٍ تحميل الأعداد الأقدم</p>
 <main id="country" hidden><nav id="secs" class="pills wrap" aria-label="الأقسام"></nav></main>
 <main id="page" hidden>
@@ -532,7 +532,7 @@ function route(){
   if(arch||issue)loadOlder();
   const[c,s]=hash.split('-');
   cur=COUNTRIES.find(x=>x[0]===c)||null;sec=cur&&SECTIONS.find(x=>x.k===s)||null;
-  $('home').hidden=!!cur||!!arch;for(const k in PAGES)$(k).hidden=arch!==k;if(!arch)$('more').hidden=true;$('arc').hidden=!!issue;document.querySelector('.tabs').hidden=!!issue;$('country').hidden=!cur||!!sec;$('page').hidden=!sec;
+  $('home').hidden=!!cur||!!arch;for(const k in PAGES)$('p-'+k).hidden=arch!==k;if(!arch)$('more').hidden=true;$('arc').hidden=!!issue;document.querySelector('.tabs').hidden=!!issue;$('country').hidden=!cur||!!sec;$('page').hidden=!sec;
   document.body.classList.toggle('list',!!sec);document.body.classList.toggle('dim',!!arch);$('bk').hidden=!cur&&!arch&&!issue;$('bk').href='#'+(sec?cur[0]:cur?(issue?'issue-'+issue:'today'):arch?'today':'archive');
   if($('dlg').open)$('dlg').close();
   if(cur){
